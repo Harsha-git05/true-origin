@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TrueOrigin | Media Authentication</title>
+
+    <style>
+        body {
+            background: #071426;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: #10243d;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: #35d9ff;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #00bcd4;
+        }
+
+        button:hover {
+            background: #00e5ff;
+        }
+
+        input {
+            margin: 15px;
+            max-width: 95%;
+        }
+
+        .section {
+            margin-top: 25px;
+            padding: 18px;
+            background: #193653;
+            border-radius: 12px;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        video {
+            width: 100%;
+            max-width: 450px;
+            margin-top: 15px;
+        }
+
+        .note {
+            color: #b9c8d9;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>TRUEORIGIN</h1>
+
+    <p>AI Media Authentication & Deepfake Protection</p>
+
+    <div class="section">
+
+        <h2>1. Capture Original Media</h2>
+
+        <select id="mediaType">
+            <option value="video">Video Recording</option>
+            <option value="audio">Audio Recording</option>
+        </select>
+
+        <br>
+
+        <button onclick="startRecording()">
+            Start Recording
+        </button>
+
+        <button onclick="stopRecording()">
+            Stop & Sign
+        </button>
+
+        <video id="preview" autoplay muted playsinline></video>
+
+        <p class="note">
+            Recording requires camera or microphone permission.
+        </p>
+
+    </div>
+
+    <div class="section">
+
+        <h2>2. Verify Received Media</h2>
+
+        <p>Upload the original media file.</p>
+        <input type="file" id="verifyMedia"
+        accept="audio/*,video/*">
+
+        <p>Upload its verification certificate.</p>
+        <input type="file" id="verifyCertificate"
+        accept=".json,application/json">
+
+        <br>
+
+        <button onclick="verifyRecording()">
+            Verify Authenticity
+        </button>
+
+    </div>
+
+    <div id="result">
+        Waiting for an action...
+    </div>
+
+</div>
+
+<script>
+
+let recorder;
+let stream;
+let chunks = [];
+let recordingBlob;
+
+async function startRecording() {
+
+    try {
+
+        const type = document.getElementById("mediaType").value;
+
+        const constraints = type === "audio"
+            ? {audio: true}
+            : {audio: true, video: true};
+
+        stream = await navigator.mediaDevices.getUserMedia(
+            constraints
+        );
+
+        const preview = document.getElementById("preview");
+
+        if (type === "video") {
+            preview.srcObject = stream;
+            preview.style.display = "block";
+        } else {
+            preview.style.display = "none";
+        }
+
+        chunks = [];
+
+        recorder = new MediaRecorder(stream);
+
+        recorder.ondataavailable = event => {
+            if (event.data.size > 0) {
+                chunks.push(event.data);
+            }
+        };
+
+        recorder.onstop = async () => {
+
+            recordingBlob = new Blob(chunks, {
+                type: recorder.mimeType
+            });
+
+            stream.getTracks().forEach(track => track.stop());
+
+            await signRecording(recordingBlob);
+        };
+
+        recorder.start();
+
+        document.getElementById("result").innerText =
+            "Recording in progress...";
+
+    } catch (error) {
+
+        document.getElementById("result").innerText =
+            "Camera or microphone access failed.";
+
+    }
+}
+
+
+function stopRecording() {
+
+    if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+    }
+}
+
+
+async function signRecording(blob) {
+
+    const formData = new FormData();
+
+    const extension = blob.type.includes("video")
+        ? "webm"
+        : "webm";
+
+    formData.append(
+        "media",
+        blob,
+        "recording." + extension
+    );
+
+    const result = document.getElementById("result");
+
+    result.innerText = "Creating digital signature...";
+
+    try {
+
+        const response = await fetch("/api/sign", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            result.innerText = data.error || "Signing failed.";
+            return;
+        }
+
+        // Download the recorded original media.
+        downloadFile(blob, "original-recording.webm");
+
+        // Download the signed certificate.
+        const certificate = new Blob(
+            [JSON.stringify(data.certificate, null, 2)],
+            {type: "application/json"}
+        );
+
+        downloadFile(certificate, "verification-certificate.json");
+
+        result.innerHTML =
+            "<h3>Digital Signature Created</h3>" +
+            "<p>SHA-256 fingerprint generated.</p>" +
+            "<p>Ed25519 signature created.</p>" +
+            "<p>Save both downloaded files for verification.</p>";
+
+    } catch (error) {
+
+        result.innerText = "Unable to connect to server.";
+
+    }
+}
+
+
+function downloadFile(blob, filename) {
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+
+async function verifyRecording() {
+
+    const media = document.getElementById("verifyMedia").files[0];
+
+    const certificateFile =
+        document.getElementById("verifyCertificate").files[0];
+
+    const result = document.getElementById("result");
+
+    if (!media || !certificateFile) {
+        result.innerText =
+            "Please upload both media and its certificate.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("media", media);
+    formData.append("certificate", await certificateFile.text());
+
+    result.innerText = "Verifying digital signature...";
+
+    try {
+
+        const response = await fetch("/api/verify", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        result.innerHTML =
+            "<h3>" + data.status + "</h3>" +
+            "<p>" + data.message + "</p>" +
+            "<p>Integrity: " + (data.integrity || "Not established") + "</p>";
+
+    } catch (error) {
+
+        result.innerText = "Verification service unavailable.";
+
+    }
+}
+
+</script>
+
+</body>
+</html>
