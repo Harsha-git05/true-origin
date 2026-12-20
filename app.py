@@ -38,6 +38,7 @@ public_key_b64 = base64.b64encode(
 ).decode()
 
 
+
 def calculate_hash(data):
     return hashlib.sha256(data).hexdigest()
 
