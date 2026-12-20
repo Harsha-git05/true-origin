@@ -6,67 +6,101 @@
 
     <style>
         body {
-            background: #071426;
-            color: white;
-            font-family: Arial;
-            text-align: center;
-            padding: 25px;
-        }
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        .container {
-            max-width: 650px;
-            margin: auto;
-            background: #10243d;
-            padding: 25px;
-            border-radius: 15px;
-        }
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #050b18, #0b1d35);
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
 
-        h1 {
-            color: #35d9ff;
-        }
+.container {
+    max-width: 950px;
+    margin: auto;
+}
 
-        button {
-            padding: 12px 20px;
-            margin: 8px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            background: #00bcd4;
-        }
+h1 {
+    color: #35d9ff;
+    font-size: 38px;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
 
-        button:hover {
-            background: #00e5ff;
-        }
+h2 {
+    color: #35d9ff;
+    margin-bottom: 20px;
+}
 
-        input {
-            margin: 15px;
-            max-width: 95%;
-        }
+p {
+    color: #c5d5e8;
+    line-height: 1.6;
+}
 
-        .section {
-            margin-top: 25px;
-            padding: 18px;
-            background: #193653;
-            border-radius: 12px;
-        }
+.section {
+    background: rgba(20, 43, 70, 0.85);
+    border: 1px solid rgba(53, 217, 255, 0.2);
+    border-radius: 18px;
+    padding: 30px;
+    margin-top: 25px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
 
-        #result {
-            margin-top: 20px;
-            padding: 15px;
-            overflow-wrap: anywhere;
-        }
+button {
+    background: linear-gradient(90deg, #087cf0, #00c6e8);
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    margin: 10px 5px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
 
-        video {
-            width: 100%;
-            max-width: 450px;
-            margin-top: 15px;
-        }
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0, 198, 232, 0.3);
+}
 
-        .note {
-            color: #b9c8d9;
-            font-size: 13px;
-        }
+input, select {
+    background: #0b1d35;
+    color: white;
+    border: 1px solid #267a9b;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 12px;
+    max-width: 95%;
+}
+
+video {
+    width: 100%;
+    max-width: 500px;
+    border-radius: 12px;
+    margin-top: 20px;
+    border: 2px solid #35d9ff;
+}
+
+#result {
+    background: #102b48;
+    border: 1px solid #267a9b;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.note {
+    color: #8fa9c5;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
     </style>
 </head>
 
